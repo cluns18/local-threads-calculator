@@ -1210,6 +1210,15 @@ html.is-embedded body {
     }
 }
 
+/* The order sizes: seven cells of minus, count and plus need about 76px each, so a
+   four-column grid ran past the frame's right edge on a phone (the last column's
+   plus button and field were cut off, live before this too). Three to a row there. */
+@media (max-width: 340px) {
+    .is-embedded .size-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
 /* The frame, not the phone, is the viewport here: a 390px iPhone frames the app at
    about 320 to 350px inside the page's gutters, a 320px Galaxy S9+ at about 250 to
    280px. So the narrow rules key off 300px, the S9+ class of phone. */
@@ -1252,7 +1261,10 @@ html.is-embedded body {
         height: 44px;
     }
 
-    /* On a 320px phone the sub-lines go (embed fit playbook, under 360px); every label, choice and field stays. */
+    /* On a 320px phone the sub-lines go (embed fit playbook, under 360px); every label, choice and field stays.
+       The T-shirt cards keep their badge, name, headline, colors and price, and lose the three spec lines,
+       so the pick step stays under the page's 1600px frame cap instead of scrolling inside it. */
+    .is-embedded .pick-card-bullets,
     .is-embedded .loc-lead,
     .is-embedded .loc-hint,
     .is-embedded .loc-ink-note {
