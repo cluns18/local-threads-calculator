@@ -61,7 +61,7 @@ export default function ColorSelect({ onNext, onPrevious, selectedGarment, selec
                     {selectedColor ? selectedColor.name : 'Tap a swatch to preview.'}
                 </p>
             </div>
-            <div className='slide-content' style={{ justifyContent: 'flex-start', gap: '8px', padding: '0 20px' }}>
+            <div className='slide-content color-content' style={{ justifyContent: 'flex-start', gap: '8px', padding: '0 20px' }}>
                 <div style={{ textAlign: 'center', flexShrink: 0 }}>
                     <img
                         src={selectedImage}
@@ -83,7 +83,7 @@ export default function ColorSelect({ onNext, onPrevious, selectedGarment, selec
                     />
                 </div>
 
-                <div style={{
+                <div className='color-grid' style={{
                     display: 'flex',
                     flexWrap: 'wrap',
                     justifyContent: 'center',
@@ -101,6 +101,7 @@ export default function ColorSelect({ onNext, onPrevious, selectedGarment, selec
                                 key={color.name}
                                 onClick={() => handleColorSelect(color)}
                                 title={color.name}
+                                className='color-swatch'
                                 style={{
                                     width: '34px',
                                     height: '34px',
