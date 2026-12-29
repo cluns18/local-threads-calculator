@@ -3,12 +3,7 @@ import NavBtn from '../components/NavBtn';
 import calculateFinalQuote from '../utils/functions';
 import { throttle } from 'lodash';
 import SHOP_CONFIG from '../config/shop';
-import {
-    buildMerchantHTML,
-    buildCustomerHTML,
-    buildMerchantSubject,
-    buildCustomerSubject,
-} from '../lib/quoteEmails';
+import { buildQuotePayload, DEFAULT_QUOTE_ENDPOINT } from '../lib/buildQuotePayload';
 
 const GARMENT_SIZES = ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'];
 const HAT_TYPES = ['hats'];
@@ -33,7 +28,6 @@ export default function FinalQuote({
     const garmentLabel = selectedGarment?.fromCatalog && selectedGarment.title
         ? `${baseLabel} · ${selectedGarment.title}`
         : baseLabel;
-    const locationList = selectedLocation?.length > 0 ? selectedLocation.join(', ') : '';
 
     const [sizeBreakdown, setSizeBreakdown] = useState(
         (isHat || isPatch) ? null : Object.fromEntries(GARMENT_SIZES.map(s => [s, 0]))
@@ -97,130 +91,30 @@ export default function FinalQuote({
     }, [formData]);
 
     const handleSubmit = async () => {
-        if (!isFormValid) return;
+        if (!isFormValid || isSubmitting) return;
         setIsSubmitting(true);
 
-        const inkDetails = selectedProject === 'screenPrinting'
-            ? Object.entries(locationColorCounts || {})
-                .map(([loc, count]) => `${loc}: ${count} color${count !== 1 ? 's' : ''}`)
-                .join(', ') || 'Standard'
-            : selectedProject === 'embroidery'
-            ? Object.entries(locationThreadCounts || {})
-                .map(([loc, count]) => `${loc}: ${count.toLocaleString()} stitches`)
-                .join(', ') || 'Standard'
-            : `${selectedPatchType} - ${selectedPatchSize}`;
-
-        // One artwork value for the shop: the file's URL, or a plain sentence saying
-        // why there is no file, so a failed upload is never silently lost.
-        const artworkValue = (artwork) => {
-            if (artwork && !artwork.startsWith('pending:')) return artwork;
-            if (artwork) return `Upload did not complete. User selected file: ${artwork.slice('pending:'.length)}`;
-            return 'No file uploaded';
-        };
-
-        // Garment jobs carry artwork per print location. Patches still send one file.
-        const artworkByLocation = isPatch
-            ? []
-            : (printLocations || []).map((l) => ({
-                location: l.name,
-                file: artworkValue(l.artwork),
-                description: l.description.trim(),
-            }));
-        const firstUploaded = artworkByLocation.find((a) => /^https?:\/\//i.test(a.file));
-        const uploadedArtworkValue = isPatch
-            ? artworkValue(selectedArtwork)
-            : (firstUploaded?.file || artworkByLocation.find((a) => a.file !== 'No file uploaded')?.file || 'No file uploaded');
-        const artworkNotes = isPatch
-            ? artworkDescription
-            : artworkByLocation.filter((a) => a.description).map((a) => `${a.location}: ${a.description}`).join(' | ');
-
-        const garmentShade = selectedColor
-            ? (selectedColor.underbase === 0 ? 'Light' : 'Dark')
-            : null;
-
-        const merchantHTML = buildMerchantHTML({
-            name: formData.name,
-            company: formData.company || 'N/A',
-            email: formData.email,
-            phone: formData.phone,
-            selectedProject,
-            selectedGarment: selectedGarmentType?.name || 'N/A',
-            selectedModel: selectedModel || 'N/A',
-            selectedColor: selectedColor?.name || 'N/A',
-            garmentShade,
-            selectedLocations: locationList || 'None',
-            locationColorCounts,
-            locationThreadCounts,
-            patchType: selectedPatchType,
-            patchSize: selectedPatchSize,
-            sizeBreakdown,
-            quantity,
-            pricePerItem: pricePerItem.toFixed(2),
-            totalQuote: totalPrice.toFixed(2),
-            uploadedArtwork: uploadedArtworkValue,
-            artworkDescription: artworkNotes || 'No description provided',
-            artworkByLocation,
-            submittedAtISO: new Date().toISOString(),
+        // One request to the OBG mail service, which sends the shop notification (To
+        // Candice, Cc Ryan, from Local Threads' kit) and the customer quote itself. See
+        // src/lib/buildQuotePayload.js.
+        const payload = buildQuotePayload({
+            formData, selectedProject, selectedGarmentType, selectedModel, selectedGarment,
+            selectedColor, selectedArtwork, artworkDescription, selectedLocation,
+            locationColorCounts, locationThreadCounts, printLocations,
+            selectedPatchType, selectedPatchSize, sizeBreakdown, quantity, pricePerItem, totalPrice,
         });
 
-        const customerHTML = buildCustomerHTML({
-            name: formData.name,
-            email: formData.email,
-            garmentLabel,
-            selectedColor: selectedColor?.name || null,
-            garmentShade,
-            selectedLocations: locationList || 'None',
-            inkDetails,
-            sizeBreakdown,
-            quantity,
-            pricePerItem: pricePerItem.toFixed(2),
-            totalQuote: totalPrice.toFixed(2),
-            uploadedArtwork: uploadedArtworkValue,
-        });
+        const endpoint = import.meta.env.VITE_QUOTE_ENDPOINT || DEFAULT_QUOTE_ENDPOINT;
 
-        const merchantSubject = buildMerchantSubject(
-            formData.name,
-            selectedGarmentType?.name || selectedModel || 'Quote',
-            totalPrice.toFixed(2)
-        );
-        // Subject line stays on the short label. The full product name belongs in
-        // the body, not in something that has to survive a phone's inbox preview.
-        const customerSubject = buildCustomerSubject(baseLabel || 'Project', quantity);
-
-        const endpoint = import.meta.env.VITE_SEND_QUOTE_ENDPOINT || '/.netlify/functions/send-quote';
-
-        const postEmail = (payload) =>
-            fetch(endpoint, {
+        try {
+            const r = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
-            }).then(async (r) => {
-                if (!r.ok) throw new Error(`send-quote ${r.status}: ${await r.text()}`);
-                return r.json();
             });
-
-        try {
-            await Promise.all([
-                // Merchant notification: candice@ as TO, ryan@ on CC, brian@ on BCC (SHOP_CONFIG).
-                // Customer email goes on Reply-To so a single tap on Reply routes to them.
-                postEmail({
-                    to: SHOP_CONFIG.shop_email,
-                    ...(SHOP_CONFIG.shop_email_cc ? { cc: SHOP_CONFIG.shop_email_cc } : {}),
-                    bcc: SHOP_CONFIG.shop_email_bcc,
-                    subject: merchantSubject,
-                    html: merchantHTML,
-                    fromName: 'Local Threads Calculator',
-                    replyTo: formData.email,
-                }),
-                // Customer quote: Local Threads as Reply-To so replies route to candice@.
-                postEmail({
-                    to: formData.email,
-                    subject: customerSubject,
-                    html: customerHTML,
-                    fromName: SHOP_CONFIG.shop_name,
-                    replyTo: SHOP_CONFIG.shop_email,
-                }),
-            ]);
+            if (!r.ok) throw new Error(`send_quote ${r.status}: ${await r.text()}`);
+            const j = await r.json();
+            if (!j || j.ok !== true) throw new Error('send_quote returned no ok');
 
             window.parent.postMessage(
                 { event: 'calculator_submission', totalQuote: totalPrice.toFixed(2), pricePerItem: pricePerItem.toFixed(2), quantity },
@@ -228,8 +122,10 @@ export default function FinalQuote({
             );
             onNext();
         } catch (error) {
+            // Never the thank-you screen and never a conversion: the customer stays on
+            // this step with everything they entered.
             console.error('Email submission failed:', error);
-            alert('Error submitting project. Please try again.');
+            alert(`That didn't send. Please try again, or call us at ${SHOP_CONFIG.shop_phone}.`);
         }
 
         setIsSubmitting(false);
