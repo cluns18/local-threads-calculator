@@ -156,9 +156,11 @@
     font-weight: 600;
 }
 
-.btnColor:hover {
-    background-color: var(--lt-rust-light);
-    border-color: var(--lt-rust-light);
+@media (hover: hover) {
+    .btnColor:hover {
+        background-color: var(--lt-rust-light);
+        border-color: var(--lt-rust-light);
+    }
 }
 
 .btnInactive {
@@ -187,15 +189,19 @@
     z-index: -1;
 }
 
-.btnInactive:hover::before {
-    width: 100%;
+@media (hover: hover) {
+    .btnInactive:hover::before {
+        width: 100%;
+    }
 }
 
-.btnInactive:hover {
-    /* The rust fill sweeps in on hover. Cream on rust is 3.89:1, white is 4.61:1,
-       the same reason .btnColor uses white. */
-    color: #ffffff;
-    border-color: var(--lt-rust);
+@media (hover: hover) {
+    .btnInactive:hover {
+        /* The rust fill sweeps in on hover. Cream on rust is 3.89:1, white is 4.61:1,
+           the same reason .btnColor uses white. */
+        color: #ffffff;
+        border-color: var(--lt-rust);
+    }
 }
 
 /* ── Inputs ── */
@@ -414,9 +420,11 @@ input[type=number] {
     transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.catalog-card:hover {
-    border-color: var(--lt-rust);
-    background: rgba(184, 90, 54, 0.12);
+@media (hover: hover) {
+    .catalog-card:hover {
+        border-color: var(--lt-rust);
+        background: rgba(184, 90, 54, 0.12);
+    }
 }
 
 .catalog-card-active {
@@ -534,8 +542,10 @@ input[type=number] {
     cursor: pointer;
 }
 
-.catalog-pager button:hover:not(:disabled) {
-    border-color: var(--lt-rust);
+@media (hover: hover) {
+    .catalog-pager button:hover:not(:disabled) {
+        border-color: var(--lt-rust);
+    }
 }
 
 .catalog-pager button:disabled {
@@ -556,9 +566,11 @@ input[type=number] {
     transition: border-color 0.2s ease, color 0.2s ease;
 }
 
-.catalog-open:hover {
-    border-color: var(--lt-rust);
-    color: var(--lt-cream);
+@media (hover: hover) {
+    .catalog-open:hover {
+        border-color: var(--lt-rust);
+        color: var(--lt-cream);
+    }
 }
 
 /* The shortlist is at most six cards, so it should sit at its natural height and
@@ -701,9 +713,11 @@ input[type=number] {
     transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.pick-card:hover {
-    border-color: var(--lt-cream-400);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+@media (hover: hover) {
+    .pick-card:hover {
+        border-color: var(--lt-cream-400);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
 }
 
 .pick-card.is-active {
@@ -974,10 +988,12 @@ input[type=number] {
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.loc-tab-add:hover {
-    background: var(--lt-rust-dark);
-    border-color: var(--lt-rust-light);
-    color: #ffffff;
+@media (hover: hover) {
+    .loc-tab-add:hover {
+        background: var(--lt-rust-dark);
+        border-color: var(--lt-rust-light);
+        color: #ffffff;
+    }
 }
 
 .loc-panel {
@@ -1051,7 +1067,207 @@ input[type=number] {
     cursor: pointer;
 }
 
-.loc-remove:hover {
-    color: #ffffff;
+@media (hover: hover) {
+    .loc-remove:hover {
+        color: #ffffff;
+    }
 }
 
+
+
+/* ==========================================================================
+   Framed in a store page (html.is-embedded, set in utils/embedHeight.js),
+   2026-12-29. The page sizes the iframe to the step from the house resize
+   message (utils/useReportHeight.js, measuring [data-slide]), so here every
+   step takes its own height at every width: no 100vh, no inner scroll box, and
+   the framed document never scrolls or shows a scrollbar. Opened on its own
+   (not framed) the app is unchanged.
+   On phones the color and artwork steps are tightened so each fits a 390x664
+   iPhone under the page's sticky nav: smaller preview photo and swatch gaps,
+   one row of location tabs, the upload and ink blocks two to a row. Every
+   question, option and word stays.
+   ========================================================================== */
+html.is-embedded,
+html.is-embedded body {
+    overflow: hidden;
+}
+
+.is-embedded .slide-container {
+    flex-direction: column;
+    align-items: center;
+}
+
+.is-embedded .slide-page,
+.is-embedded .slide-page.slide-page {
+    height: auto;
+    max-height: none;
+}
+
+.is-embedded .slide-content,
+.is-embedded .pick-content,
+.is-embedded .pick-grid--catalog,
+.is-embedded .catalog-grid,
+.is-embedded .shortlist-grid,
+.is-embedded .color-grid {
+    overflow: visible !important;
+    flex: 0 0 auto !important;
+}
+
+/* A 1280x720 desktop leaves about 630px under the page nav; a little less header
+   padding keeps the artwork step inside it. */
+.is-embedded .slide-header {
+    padding-top: 16px;
+    padding-bottom: 8px;
+}
+
+/* A missed choice keeps its rust outline but no longer shakes the app sideways
+   past the frame's edges. */
+.is-embedded .error-shake {
+    animation: none;
+}
+
+@media (max-width: 768px) {
+    .is-embedded .slide-page {
+        min-height: 0;
+    }
+
+    .is-embedded .color-content {
+        padding: 0 10px !important;
+    }
+
+    .is-embedded .color-img {
+        max-height: 84px !important;
+    }
+
+    .is-embedded .color-grid {
+        gap: 4px !important;
+    }
+
+    .is-embedded .color-swatch {
+        width: 30px !important;
+        height: 30px !important;
+    }
+
+    .is-embedded .slide-header {
+        padding: 8px 14px 4px;
+    }
+
+    .is-embedded .slide-nav {
+        padding: 6px 10px;
+    }
+
+    .is-embedded .loc-lead {
+        font-size: 0.74rem;
+        line-height: 1.35;
+    }
+
+    .is-embedded .loc-tabs {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-bottom: 10px;
+    }
+
+    .is-embedded .loc-tab {
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+
+    .is-embedded .loc-panel {
+        padding: 10px;
+    }
+
+    .is-embedded .loc-chip {
+        padding: 4px 10px;
+        font-size: 0.78rem;
+    }
+
+    .is-embedded .loc-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .is-embedded .loc-grid textarea {
+        height: 48px;
+    }
+
+    .is-embedded .loc-chips {
+        margin-bottom: 12px;
+    }
+
+    .is-embedded .loc-desc-label {
+        margin-top: 8px;
+    }
+
+    .is-embedded .loc-summary {
+        margin-top: 6px;
+        margin-bottom: 2px;
+    }
+
+    .is-embedded .loc-step {
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* The order sizes: seven cells of minus, count and plus need about 76px each, so a
+   four-column grid ran past the frame's right edge on a phone (the last column's
+   plus button and field were cut off, live before this too). Three to a row there. */
+@media (max-width: 340px) {
+    .is-embedded .size-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+/* The frame, not the phone, is the viewport here: a 390px iPhone frames the app at
+   about 320 to 350px inside the page's gutters, a 320px Galaxy S9+ at about 250 to
+   280px. So the narrow rules key off 300px, the S9+ class of phone. */
+@media (max-width: 330px) {
+    .is-embedded .color-swatch {
+        width: 28px !important;
+        height: 28px !important;
+    }
+}
+
+@media (max-width: 300px) {
+    .is-embedded .color-img {
+        max-height: 64px !important;
+    }
+
+    .is-embedded .loc-tab {
+        padding: 5px 9px;
+        font-size: 0.78rem;
+    }
+
+    .is-embedded .loc-chip {
+        padding: 4px 9px;
+        font-size: 0.74rem;
+    }
+
+    .is-embedded .loc-chips {
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .is-embedded .loc-tabs {
+        margin-bottom: 6px;
+    }
+
+    .is-embedded .loc-panel {
+        padding: 8px;
+    }
+
+    .is-embedded .loc-grid textarea {
+        height: 44px;
+    }
+
+    /* On a 320px phone the sub-lines go (embed fit playbook, under 360px); every label, choice and field stays.
+       The T-shirt cards keep their badge, name, headline, colors and price, and lose the three spec lines,
+       so the pick step stays under the page's 1600px frame cap instead of scrolling inside it. */
+    .is-embedded .pick-card-bullets,
+    .is-embedded .loc-lead,
+    .is-embedded .loc-hint,
+    .is-embedded .loc-ink-note {
+        display: none;
+    }
+}

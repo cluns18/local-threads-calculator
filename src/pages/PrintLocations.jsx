@@ -152,7 +152,7 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
         <>
             <div className='slide-header'>
                 <h1 className='text-3xl font-bold headingColor'>Add Your Artwork</h1>
-                <p className='mt-1 text-sm bodyColor'>
+                <p className='loc-lead mt-1 text-sm bodyColor'>
                     {isEmbroidery
                         ? 'Each spot we stitch gets its own tab with its own artwork. Add the back and it prices right in.'
                         : 'Each spot we print gets its own tab with its own artwork and ink colors. Add the back and it prices right in.'}
@@ -186,7 +186,7 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
 
                 <div className='loc-panel text-left' role='tabpanel'>
                     <label className='block text-sm font-semibold headingColor mb-2'>Where does this one go?</label>
-                    <div className='flex flex-wrap gap-2 mb-4'>
+                    <div className='loc-chips flex flex-wrap gap-2 mb-4'>
                         {placements.filter((p) => p === active.name || !used.includes(p)).map((p) => (
                             <button
                                 key={p}
@@ -200,10 +200,10 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
                         ))}
                     </div>
 
-                    <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+                    <div className='loc-grid grid grid-cols-1 md:grid-cols-2 gap-4'>
                         <div>
                             <label className='block text-sm font-semibold headingColor mb-1'>Upload the {tabLabel(active.name)} Design</label>
-                            <p className='text-xs bodyColor mb-2'>JPG, PNG, PDF, AI, EPS or SVG</p>
+                            <p className='loc-hint text-xs bodyColor mb-2'>JPG, PNG, PDF, AI, EPS or SVG</p>
                             <label className='loc-file btnInactive'>
                                 {active.fileName ? 'Replace File' : 'Choose File'}
                                 <input
@@ -235,7 +235,7 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
                                     </p>
                                 </div>
                             )}
-                            <label htmlFor={`loc-desc-${active.id}`} className='block text-sm font-semibold headingColor mt-4 mb-1'>
+                            <label htmlFor={`loc-desc-${active.id}`} className='loc-desc-label block text-sm font-semibold headingColor mt-4 mb-1'>
                                 Or Describe the {tabLabel(active.name)} Design
                             </label>
                             <textarea
@@ -275,7 +275,7 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
                             ) : (
                                 <>
                                     <label className='block text-sm font-semibold headingColor mb-1'>Ink Colors on the {tabLabel(active.name)}</label>
-                                    <p className='text-xs bodyColor mb-2'>Each color is its own screen, so it changes the price.</p>
+                                    <p className='loc-ink-note text-xs bodyColor mb-2'>Each color is its own screen, so it changes the price.</p>
                                     <div className='loc-stepper'>
                                         <button
                                             type='button'
@@ -309,7 +309,7 @@ export default function PrintLocations({ onNext, onPrevious, selectedGarmentType
                     </div>
                 </div>
 
-                <p className='text-sm bodyColor mt-4 mb-3 text-center'>
+                <p className='loc-summary text-sm bodyColor mt-4 mb-3 text-center'>
                     {printLocations.length} {isEmbroidery ? 'stitch' : 'print'} {printLocations.length === 1 ? 'location' : 'locations'} on your quote:{' '}
                     {printLocations.map((l) => `${tabLabel(l.name)} (${detail(l)})`).join(', ')}
                 </p>

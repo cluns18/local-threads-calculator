@@ -12,6 +12,7 @@ import PrintLocations, { hasArtwork } from './pages/PrintLocations';
 import ColorSelect from './pages/ColorSelect';
 import FinalQuote from './pages/FinalQuote';
 import ThankYou from './pages/ThankYou';
+import useReportHeight from './utils/useReportHeight';
 
 function App() {
     const [pricingData, setPricingData] = useState(null);
@@ -45,6 +46,9 @@ function App() {
     );
     const [finalQuote, setFinalQuote] = useState(null);
     const [hasError, setHasError] = useState(false);
+
+    // The store page sizes the iframe to each step's real height (house resize protocol).
+    useReportHeight(currentSlide);
 
     // Fetch pricing from Google Sheets on mount
     useEffect(() => {
@@ -149,7 +153,7 @@ function App() {
 
     if (pricingError) {
         return (
-            <div className='slide-container'>
+            <div className='slide-container' data-slide>
                 <div className='slide-page' style={{ justifyContent: 'center', alignItems: 'center', padding: '24px' }}>
                     <h1 className='text-xl font-bold headingColor text-center'>Unable to Load Pricing</h1>
                     <p className='bodyColor text-center mt-2'>Please refresh the page or contact us at orders@localthreadsohio.com</p>
@@ -160,7 +164,7 @@ function App() {
 
     if (!pricingData) {
         return (
-            <div className='slide-container'>
+            <div className='slide-container' data-slide>
                 <div className='slide-page' style={{ justifyContent: 'center', alignItems: 'center' }}>
                     <p className='bodyColor'>Loading pricing...</p>
                 </div>
@@ -169,7 +173,7 @@ function App() {
     }
 
     return (
-        <div className={`slide-container ${hasError ? 'error-shake' : ''}`}>
+        <div className={`slide-container ${hasError ? 'error-shake' : ''}`} data-slide>
             <div className='slide-page'>
                 {currentSlide === 'intro' && (
                     <IntroSlide
@@ -268,7 +272,8 @@ function App() {
                     <ThankYou />
                 )}
             </div>
-            {hasError && <p className="error-message" style={{ position: 'absolute', bottom: '8px', left: 0, right: 0 }}>Please make a selection to proceed.</p>}
+            {/* In the flow, under the step, so a framed app grows to show it instead of covering the nav. */}
+            {hasError && <p className="error-message" role="alert">Please make a selection to proceed.</p>}
         </div>
     );
 }
